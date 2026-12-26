@@ -4,6 +4,11 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val releaseStorePath = providers.environmentVariable("CALENDAR_ALARM_KEYSTORE_PATH").orNull
+val releaseStorePassword = providers.environmentVariable("CALENDAR_ALARM_KEYSTORE_PASSWORD").orNull
+val releaseKeyAlias = providers.environmentVariable("CALENDAR_ALARM_KEY_ALIAS").orNull
+val releaseKeyPassword = providers.environmentVariable("CALENDAR_ALARM_KEY_PASSWORD").orNull
+
 android {
     namespace = "com.shaif.calendar_alarm"
     compileSdk = flutter.compileSdkVersion
@@ -29,11 +34,35 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("release") {
+            if (!releaseStorePath.isNullOrBlank()) {
+                storeFile = file(releaseStorePath)
+            }
+            storePassword = releaseStorePassword
+            keyAlias = releaseKeyAlias
+            keyPassword = releaseKeyPassword
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
+        }
+    }
+}
+
+tasks.matching { it.name == "validateSigningRelease" }.configureEach {
+    doFirst {
+        check(
+            !releaseStorePath.isNullOrBlank() &&
+                !releaseStorePassword.isNullOrBlank() &&
+                !releaseKeyAlias.isNullOrBlank() &&
+                !releaseKeyPassword.isNullOrBlank()
+        ) {
+            "Release signing requires CALENDAR_ALARM_KEYSTORE_PATH, " +
+                "CALENDAR_ALARM_KEYSTORE_PASSWORD, CALENDAR_ALARM_KEY_ALIAS, " +
+                "and CALENDAR_ALARM_KEY_PASSWORD environment variables."
         }
     }
 }

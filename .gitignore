@@ -57,6 +57,7 @@ app.*.map.json
 /android/.kotlin/
 /android/.gradle/
 /android/local.properties
+/android/key.properties
 
 # Sensitive files
 .env
@@ -65,10 +66,13 @@ app.*.map.json
 **/key.properties
 **/*.jks
 **/*.keystore
+**/*.p12
+**/*.pfx
 
 # Compiled applications
 *.apk
 *.aab
+*.apks
 
 # Local development files
 .vscode/

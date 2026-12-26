@@ -14,14 +14,18 @@ This is the locked forest-green, soft mint/sage, cream-CA-logo design. It is an 
 
 ## Build
 
-Prerequisites: Flutter stable with Dart 3.5+, Android SDK/API 35+, JDK 17, Android phone/emulator API 26+. The project contains customized Android source and Gradle configuration. A Gradle wrapper, `android/local.properties`, and Flutter-generated platform metadata are machine-specific and are deliberately not included.
+Recommended toolchain: Flutter 3.50.x with its bundled Dart 3.14.x, JDK 17, Android SDK Platform 36 or newer and Build Tools 36.0.0 or newer, and an Android phone/emulator API 26+. The checked-in Android toolchain uses Gradle 9.9.4, Android Gradle Plugin 9.3.1, and Kotlin Gradle Plugin 2.4.20. Flutter's Android build-tool compatibility guidance requires AGP 9.1.1+, Gradle 9.3.1+, and KGP 2.4.10+ when KGP is used. The committed `pubspec.lock` requires at least Dart 3.11; Dart 3.5 alone is insufficient for a locked dependency install. The project includes the Gradle wrapper; `android/local.properties` is generated locally and must stay untracked.
 
-1. Unzip, open a terminal inside `calendar_alarm/`.
-2. Run `flutter create . --platforms android --org com.shaif` to generate the missing runner/wrapper files. **Do not use `--overwrite`.** Verify that the custom `MainActivity.kt`, `AlarmCore.kt`, manifest, and Gradle files are still present. If your Flutter version replaces them, copy those files back from the ZIP.
-3. Run `flutter pub get` and `flutter analyze`; address any version-specific warnings before release.
-4. Run `flutter run` on a real Android device; allow notifications and exact alarms in Android settings. To build: `flutter build apk --release` (signing configuration is needed for Play distribution).
+1. Clone the repository and open a terminal at its root. Do not run `flutter create` over this project.
+2. Run `flutter pub get` and `flutter analyze`.
+3. Run `flutter test` if tests are present, then `flutter build apk --debug`.
+4. Run `flutter run` on a real Android device; allow notifications and exact alarms in Android settings.
 
-No SDK is available in the environment where this package was prepared, so **no successful compile, runtime test, or APK is claimed**. The recommended validation on device: new 1-day event with notice time a few minutes ahead on the previous date; due alarm; snooze; mark done; reboot; edit/delete; permission denial; RTL UI; Android 13 and 14+ full-screen access. Testing previous-day notice may require changing test dates/settings carefully; avoid changing a personal phone's clock if other apps rely on it.
+Release builds require a private signing key. Set `CALENDAR_ALARM_KEYSTORE_PATH`, `CALENDAR_ALARM_KEYSTORE_PASSWORD`, `CALENDAR_ALARM_KEY_ALIAS`, and `CALENDAR_ALARM_KEY_PASSWORD` in the build environment before running `flutter build apk --release`. The keystore path must point to a private file outside the repository. A release build fails when these values are absent; debug builds use Android's normal debug signing. Never commit a signing key or its passwords.
+
+Build verification on 2026-12-26 succeeded with the available Flutter 3.47.1/Dart 3.13.1 SDK and JDK 17.0.21.1: `flutter pub get`, `flutter analyze`, and `flutter build apk --debug` completed, and a source-only temporary copy built a debug APK. No automated tests are present. The recommended Flutter 3.50/Dart 3.14 combination and a signed release build have not been tested.
+
+Device behavior still needs validation: new 1-day event with notice time a few minutes ahead on the previous date; due alarm; snooze; mark done; reboot; edit/delete; permission denial; RTL UI; Android 13 and 14+ full-screen access. Testing previous-day notice may require changing test dates/settings carefully; avoid changing a personal phone's clock if other apps rely on it.
 
 ## Assets and structure
 
@@ -33,6 +37,6 @@ No SDK is available in the environment where this package was prepared, so **no 
 
 ## Important product constraints
 
-The silent notification is scheduled only if its one-day-before evening time is still in the future when an event is created. On Android, a user can disable notifications/channels, battery-optimize an app, or deny exact alarms/full-screen intents. The persistent event card is the reliable in-app record; the OS owns notification presentation. There is no cloud backup because no account/sync has been built. Local data will normally be lost when the app is uninstalled or its storage is cleared. For production, add database migration, accessibility review, notification action testing, and locale QA.
+The silent notification is scheduled only if its one-day-before evening time is still in the future when an event is created. On Android, a user can disable notifications/channels, battery-optimize an app, or deny exact alarms/full-screen intents. The persistent event card is the reliable in-app record; the OS owns notification presentation. Android backup and device transfer exclude app data, including saved events; this does not erase data already on a device. Local data will normally be lost when the app is uninstalled or its storage is cleared. For production, add database migration, accessibility review, notification action testing, and locale QA.
 
 Creator: Designed & made by Shaif Ali Khan · shaifali789@gmail.com · [@shaifali890](https://www.instagram.com/shaifali890/?hl=en).
