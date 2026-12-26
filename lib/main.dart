@@ -92,8 +92,20 @@ DateTime addDuration(DateTime start, int amount, String unit) {
 String clock(DateTime d) =>
     '${d.hour % 12 == 0 ? 12 : d.hour % 12}:${d.minute.toString().padLeft(2, '0')} ${d.hour < 12 ? 'AM' : 'PM'}';
 
-String dateLabel(DateTime d) =>
-    '${const ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.month - 1]} ${d.day}, ${d.year}';
+String dateLabel(DateTime d) => '${const [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec'
+    ][d.month - 1]} ${d.day}, ${d.year}';
 
 const strings = <String, Map<String, String>>{
   'English': {
@@ -131,6 +143,12 @@ const strings = <String, Map<String, String>>{
     'evening': 'Evening notice time',
     'vibration': 'Vibration',
     'permissions': 'Notification & alarm permissions',
+    'lockTitle': 'Show Event Title on Lock Screen',
+    'lockDescription': 'When off, lock-screen alerts hide event details.',
+    'genericNoticeTitle': 'Calendar reminder',
+    'genericNoticeBody': 'An event is due tomorrow. Tap to view.',
+    'genericAlarmTitle': 'Calendar alarm',
+    'genericAlarmBody': 'An event is due now.',
     'creator': 'Created by',
     'designed': 'Designed & made by',
     'privacy': 'Offline. No account. No ads.',
@@ -188,6 +206,13 @@ const strings = <String, Map<String, String>>{
     'evening': 'Shaam ka notice time',
     'vibration': 'Vibration',
     'permissions': 'Notification aur alarm permission',
+    'lockTitle': 'Lock screen par event title dikhayein',
+    'lockDescription':
+        'Band hone par lock screen par event ki jaankari chhupegi.',
+    'genericNoticeTitle': 'Calendar reminder',
+    'genericNoticeBody': 'Kal ek event hai. Dekhne ke liye tap karein.',
+    'genericAlarmTitle': 'Calendar alarm',
+    'genericAlarmBody': 'Ab ek event ka samay hai.',
     'creator': 'Banaya hai',
     'designed': 'Design aur development',
     'privacy': 'Offline. Account nahi. Ads nahi.',
@@ -245,6 +270,12 @@ const strings = <String, Map<String, String>>{
     'evening': 'शाम की सूचना का समय',
     'vibration': 'कंपन',
     'permissions': 'सूचना और अलार्म अनुमति',
+    'lockTitle': 'लॉक स्क्रीन पर इवेंट का शीर्षक दिखाएँ',
+    'lockDescription': 'बंद होने पर लॉक स्क्रीन पर इवेंट की जानकारी छिपेगी।',
+    'genericNoticeTitle': 'कैलेंडर रिमाइंडर',
+    'genericNoticeBody': 'कल एक इवेंट है। देखने के लिए टैप करें।',
+    'genericAlarmTitle': 'कैलेंडर अलार्म',
+    'genericAlarmBody': 'अब एक इवेंट का समय है।',
     'creator': 'निर्माता',
     'designed': 'डिज़ाइन और निर्माण',
     'privacy': 'ऑफ़लाइन। खाता नहीं। विज्ञापन नहीं।',
@@ -265,6 +296,7 @@ const strings = <String, Map<String, String>>{
     'deleteConfirm': 'रिमाइंडर हटाएँ?',
     'yesDelete': 'हटाएँ',
     'tryAgain': 'फिर कोशिश करें',
+    'tomorrow': 'कल देय है',
   },
   'اردو': {
     'home': 'ہوم',
@@ -301,6 +333,12 @@ const strings = <String, Map<String, String>>{
     'evening': 'شام کے نوٹس کا وقت',
     'vibration': 'وائبریشن',
     'permissions': 'اطلاع اور الارم کی اجازت',
+    'lockTitle': 'لاک اسکرین پر ایونٹ کا عنوان دکھائیں',
+    'lockDescription': 'بند ہونے پر لاک اسکرین پر ایونٹ کی تفصیل چھپی رہے گی۔',
+    'genericNoticeTitle': 'کیلنڈر یاد دہانی',
+    'genericNoticeBody': 'کل ایک ایونٹ ہے۔ دیکھنے کے لیے ٹیپ کریں۔',
+    'genericAlarmTitle': 'کیلنڈر الارم',
+    'genericAlarmBody': 'اب ایک ایونٹ کا وقت ہے۔',
     'creator': 'تخلیق کار',
     'designed': 'ڈیزائن اور تیاری',
     'privacy': 'آف لائن۔ کوئی اکاؤنٹ نہیں۔ کوئی اشتہار نہیں۔',
@@ -321,6 +359,7 @@ const strings = <String, Map<String, String>>{
     'deleteConfirm': 'یاد دہانی حذف کریں؟',
     'yesDelete': 'حذف',
     'tryAgain': 'دوبارہ کوشش',
+    'tomorrow': 'کل موعد ہے',
   },
   'العربية': {
     'home': 'الرئيسية',
@@ -357,6 +396,12 @@ const strings = <String, Map<String, String>>{
     'evening': 'وقت إشعار المساء',
     'vibration': 'اهتزاز',
     'permissions': 'أذونات الإشعارات والمنبه',
+    'lockTitle': 'إظهار عنوان الحدث على شاشة القفل',
+    'lockDescription': 'عند الإيقاف، تُخفى تفاصيل الحدث على شاشة القفل.',
+    'genericNoticeTitle': 'تذكير التقويم',
+    'genericNoticeBody': 'يوجد حدث غدًا. اضغط لعرضه.',
+    'genericAlarmTitle': 'منبه التقويم',
+    'genericAlarmBody': 'حان موعد حدث الآن.',
     'creator': 'صُنع بواسطة',
     'designed': 'تصميم وتطوير',
     'privacy': 'دون إنترنت. دون حساب. دون إعلانات.',
@@ -377,6 +422,7 @@ const strings = <String, Map<String, String>>{
     'deleteConfirm': 'حذف هذا التذكير؟',
     'yesDelete': 'حذف',
     'tryAgain': 'أعد المحاولة',
+    'tomorrow': 'موعده غدًا',
   },
 };
 
@@ -402,6 +448,8 @@ class _CalendarAlarmState extends State<CalendarAlarm>
   int page = 0;
 
   bool vibration = true;
+  bool showEventTitleOnLockScreen = false;
+  bool privacySaving = false;
   bool onboarded = false;
   bool ready = false;
 
@@ -470,6 +518,8 @@ class _CalendarAlarmState extends State<CalendarAlarm>
         eveningMinute = (j['eveningMinute'] as num?)?.toInt() ?? 0;
 
         vibration = j['vibration'] as bool? ?? true;
+        showEventTitleOnLockScreen =
+            j['showEventTitleOnLockScreen'] as bool? ?? false;
         onboarded = j['onboarded'] as bool? ?? false;
 
         if (pending != null && pending.isNotEmpty) {
@@ -495,6 +545,7 @@ class _CalendarAlarmState extends State<CalendarAlarm>
       'eveningHour': eveningHour,
       'eveningMinute': eveningMinute,
       'vibration': vibration,
+      'showEventTitleOnLockScreen': showEventTitleOnLockScreen,
       'onboarded': onboarded,
     });
 
@@ -514,6 +565,27 @@ class _CalendarAlarmState extends State<CalendarAlarm>
   void update(void Function() fn) {
     setState(fn);
     save();
+  }
+
+  Future<void> changeLockScreenPrivacy(bool enabled) async {
+    if (privacySaving) return;
+    final previous = showEventTitleOnLockScreen;
+    setState(() {
+      showEventTitleOnLockScreen = enabled;
+      privacySaving = true;
+    });
+    try {
+      await native.invokeMethod<void>('setLockScreenPrivacy', enabled);
+    } on PlatformException catch (e) {
+      if (mounted) {
+        setState(() => showEventTitleOnLockScreen = previous);
+        ScaffoldMessenger.of(appContext).showSnackBar(
+          SnackBar(content: Text(e.message ?? 'Unable to save')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => privacySaving = false);
+    }
   }
 
   Future<void> openForm([Event? event]) async {
@@ -537,22 +609,18 @@ class _CalendarAlarmState extends State<CalendarAlarm>
   }
 
   Future<void> complete(Event e) async {
-    update(() {
-      e.completedAt = DateTime.now();
-      e.snoozeUntil = null;
-      alarmId = null;
-    });
-
+    e.completedAt = DateTime.now();
+    e.snoozeUntil = null;
+    await save();
     await native.invokeMethod('stopAlarm');
+    if (mounted) setState(() => alarmId = null);
   }
 
   Future<void> snooze(Event e) async {
-    update(() {
-      e.snoozeUntil = DateTime.now().add(const Duration(minutes: 10));
-      alarmId = null;
-    });
-
+    e.snoozeUntil = DateTime.now().add(const Duration(minutes: 10));
+    await save();
     await native.invokeMethod('stopAlarm');
+    if (mounted) setState(() => alarmId = null);
   }
 
   Future<void> remove(Event e) async {
@@ -650,6 +718,7 @@ class _CalendarAlarmState extends State<CalendarAlarm>
                       events.any((e) => e.id == alarmId && !e.completed)
                   ? AlarmPage(
                       event: events.firstWhere((e) => e.id == alarmId),
+                      hideEventDetails: !showEventTitleOnLockScreen,
                       onDone: complete,
                       onSnooze: snooze,
                       t: t,
@@ -944,6 +1013,14 @@ class _CalendarAlarmState extends State<CalendarAlarm>
                   value: vibration,
                   onChanged: (v) => update(() => vibration = v),
                 ),
+                const Divider(height: 1),
+                SwitchListTile(
+                  secondary: const CircleIcon(Icons.visibility_off_outlined),
+                  title: Text(t('lockTitle')),
+                  subtitle: Text(t('lockDescription')),
+                  value: showEventTitleOnLockScreen,
+                  onChanged: privacySaving ? null : changeLockScreenPrivacy,
+                ),
               ],
             ),
           ),
@@ -1022,17 +1099,6 @@ class _CalendarAlarmState extends State<CalendarAlarm>
                       fontWeight: FontWeight.bold,
                       color: ink,
                     ),
-                  ),
-                  const SizedBox(height: 18),
-                  OutlinedButton.icon(
-                    onPressed: () => native.invokeMethod('openEmail'),
-                    icon: const Icon(Icons.mail_outline),
-                    label: const Text('shaifali789@gmail.com'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () => native.invokeMethod('openInstagram'),
-                    icon: const Icon(Icons.camera_alt_outlined),
-                    label: const Text('@shaifali890'),
                   ),
                   const SizedBox(height: 12),
                   Text(
@@ -1529,6 +1595,7 @@ class DetailPage extends StatelessWidget {
 class AlarmPage extends StatelessWidget {
   const AlarmPage({
     required this.event,
+    required this.hideEventDetails,
     required this.onDone,
     required this.onSnooze,
     required this.t,
@@ -1536,6 +1603,7 @@ class AlarmPage extends StatelessWidget {
   });
 
   final Event event;
+  final bool hideEventDetails;
   final Future<void> Function(Event) onDone, onSnooze;
   final String Function(String) t;
 
@@ -1555,7 +1623,9 @@ class AlarmPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 42),
                   Icon(
-                    categoryIcon(event.category),
+                    hideEventDetails
+                        ? Icons.alarm_outlined
+                        : categoryIcon(event.category),
                     size: 76,
                     color: green,
                   ),
@@ -1570,7 +1640,7 @@ class AlarmPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    event.title,
+                    hideEventDetails ? t('genericAlarmTitle') : event.title,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       fontSize: 32,
@@ -1580,7 +1650,9 @@ class AlarmPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '${dateLabel(event.due)} · ${clock(event.due)}',
+                    hideEventDetails
+                        ? t('genericAlarmBody')
+                        : '${dateLabel(event.due)} · ${clock(event.due)}',
                     style: const TextStyle(
                       color: muted,
                       fontSize: 17,

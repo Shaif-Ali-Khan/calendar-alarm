@@ -16,12 +16,33 @@ import java.util.Calendar
 
 private const val PREFS = "calendar_alarm_local"
 private const val KEY = "state"
+private const val ACTIVE_ALARM = "active_alarm_id"
+private const val ACTIVE_TOKEN = "active_alarm_token"
 private const val NOTICE_CHANNEL = "evening_notice_v1"
 private const val ALARM_CHANNEL = "due_alarm_v1"
 private const val SOUND_CHANNEL = "alarm_playback_v1"
 
 object AlarmCore {
     fun state(ctx: Context): JSONObject = try { JSONObject(ctx.getSharedPreferences(PREFS, 0).getString(KEY, "{}") ?: "{}") } catch (_: Exception) { JSONObject() }
+    fun showEventTitleOnLockScreen(ctx: Context) = state(ctx).optBoolean("showEventTitleOnLockScreen", false)
+    fun setLockScreenPrivacy(ctx: Context, enabled: Boolean) {
+        val updated = state(ctx).put("showEventTitleOnLockScreen", enabled)
+        check(ctx.getSharedPreferences(PREFS, 0).edit().putString(KEY, updated.toString()).commit()) { "Unable to save lock-screen setting" }
+        refreshVisibleNotifications(ctx)
+    }
+    fun markActiveAlarm(ctx: Context, id: String) {
+        ctx.getSharedPreferences(PREFS, 0).edit()
+            .putString(ACTIVE_ALARM, id)
+            .putString(ACTIVE_TOKEN, java.util.UUID.randomUUID().toString()).apply()
+    }
+    fun clearActiveAlarm(ctx: Context) {
+        ctx.getSharedPreferences(PREFS, 0).edit().remove(ACTIVE_ALARM).remove(ACTIVE_TOKEN).apply()
+    }
+    private fun activeToken(ctx: Context): String? = ctx.getSharedPreferences(PREFS, 0).getString(ACTIVE_TOKEN, null)
+    fun isActiveAlarm(ctx: Context, id: String, token: String?): Boolean =
+        !token.isNullOrEmpty() && token == activeToken(ctx) &&
+            ctx.getSharedPreferences(PREFS, 0).getString(ACTIVE_ALARM, null) == id &&
+            find(ctx, id)?.let { it.isNull("completedAt") || it.optString("completedAt").isEmpty() } == true
     fun save(ctx: Context, raw: String) { JSONObject(raw); cancelExisting(ctx); ctx.getSharedPreferences(PREFS, 0).edit().putString(KEY, raw).apply(); schedule(ctx) }
     private fun alarmManager(ctx: Context) = ctx.getSystemService(AlarmManager::class.java)
     private fun code(id: String, kind: Int) = (id.hashCode() and 0x3FFFFFFF) * 2 + kind
@@ -70,19 +91,48 @@ object AlarmCore {
     fun parse(value: String): Long? = try { java.time.LocalDateTime.parse(value).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() } catch (_: Exception) { null }
     fun find(ctx: Context, id: String): JSONObject? { val list = state(ctx).optJSONArray("events") ?: return null; for (i in 0 until list.length()) { val e = list.optJSONObject(i); if (e?.optString("id") == id) return e }; return null }
     fun clear(ctx: Context, id: String) { val nm = ctx.getSystemService(NotificationManager::class.java); nm.cancel(code(id, 0)); nm.cancel(code(id, 1)); }
+    private data class NoticeText(val noticeTitle: String, val noticeBody: String, val alarmTitle: String, val alarmBody: String)
+    private fun noticeText(ctx: Context): NoticeText = when (state(ctx).optString("language", "English")) {
+        "Roman Hindi" -> NoticeText("Calendar reminder", "Kal ek event hai. Dekhne ke liye tap karein.", "Calendar alarm", "Ab ek event ka samay hai.")
+        "हिन्दी" -> NoticeText("कैलेंडर रिमाइंडर", "कल एक इवेंट है। देखने के लिए टैप करें।", "कैलेंडर अलार्म", "अब एक इवेंट का समय है।")
+        "اردو" -> NoticeText("کیلنڈر یاد دہانی", "کل ایک ایونٹ ہے۔ دیکھنے کے لیے ٹیپ کریں۔", "کیلنڈر الارم", "اب ایک ایونٹ کا وقت ہے۔")
+        "العربية" -> NoticeText("تذكير التقويم", "يوجد حدث غدًا. اضغط لعرضه.", "منبه التقويم", "حان موعد حدث الآن.")
+        else -> NoticeText("Calendar reminder", "An event is due tomorrow. Tap to view.", "Calendar alarm", "An event is due now.")
+    }
+    fun refreshVisibleNotifications(ctx: Context) {
+        val manager = ctx.getSystemService(NotificationManager::class.java)
+        val active = manager.activeNotifications.map { it.id }.toSet()
+        val events = state(ctx).optJSONArray("events") ?: return
+        for (i in 0 until events.length()) {
+            val id = events.optJSONObject(i)?.optString("id") ?: continue
+            if (code(id, 0) in active) showNotice(ctx, id)
+            if (code(id, 1) in active) {
+                try { manager.notify(code(id, 1), dueNotification(ctx, id, false)) } catch (_: SecurityException) { }
+            }
+            if (51001 in active && isActiveAlarm(ctx, id, activeToken(ctx))) {
+                try { manager.notify(51001, dueNotification(ctx, id, false)) } catch (_: SecurityException) { }
+            }
+        }
+    }
     fun showNotice(ctx: Context, id: String) {
         val e = find(ctx, id) ?: return
         if (!e.isNull("completedAt") && e.optString("completedAt").isNotEmpty()) return
         channels(ctx)
         val open = PendingIntent.getActivity(ctx, code(id, 0), Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val notification = NotificationCompat.Builder(ctx, NOTICE_CHANNEL).setSmallIcon(com.shaif.calendar_alarm.R.drawable.ic_launcher_calendar).setContentTitle("Tomorrow: ${e.optString("title")}").setContentText("Your event is due tomorrow. Tap to view.").setContentIntent(open).setAutoCancel(false).setOngoing(true).setPriority(NotificationCompat.PRIORITY_LOW).build()
+        val text = noticeText(ctx)
+        val title = if (showEventTitleOnLockScreen(ctx)) "Tomorrow: ${e.optString("title")}" else text.noticeTitle
+        val notification = NotificationCompat.Builder(ctx, NOTICE_CHANNEL).setSmallIcon(com.shaif.calendar_alarm.R.drawable.ic_launcher_calendar).setContentTitle(title).setContentText(text.noticeBody).setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setContentIntent(open).setAutoCancel(false).setOngoing(true).setPriority(NotificationCompat.PRIORITY_LOW).build()
         try { NotificationManagerCompat.from(ctx).notify(code(id, 0), notification) } catch (_: SecurityException) { }
     }
-    fun dueNotification(ctx: Context, id: String): Notification {
+    fun dueNotification(ctx: Context, id: String, fullScreen: Boolean = true): Notification {
         val e = find(ctx, id)
-        val openIntent = Intent(ctx, MainActivity::class.java).putExtra("alarm_id", id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        val openIntent = Intent(ctx, MainActivity::class.java).putExtra("alarm_id", id).putExtra("alarm_token", activeToken(ctx)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         val open = PendingIntent.getActivity(ctx, code(id, 1), openIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        return NotificationCompat.Builder(ctx, ALARM_CHANNEL).setSmallIcon(com.shaif.calendar_alarm.R.drawable.ic_launcher_calendar).setContentTitle("Calendar Alarm · ${e?.optString("title") ?: "Event"}").setContentText("It's time for your event").setCategory(NotificationCompat.CATEGORY_ALARM).setPriority(NotificationCompat.PRIORITY_MAX).setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setContentIntent(open).setFullScreenIntent(open, true).setOngoing(true).build()
+        val text = noticeText(ctx)
+        val title = if (showEventTitleOnLockScreen(ctx)) "${text.alarmTitle} · ${e?.optString("title") ?: "Event"}" else text.alarmTitle
+        val builder = NotificationCompat.Builder(ctx, ALARM_CHANNEL).setSmallIcon(com.shaif.calendar_alarm.R.drawable.ic_launcher_calendar).setContentTitle(title).setContentText(text.alarmBody).setCategory(NotificationCompat.CATEGORY_ALARM).setPriority(NotificationCompat.PRIORITY_MAX).setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setContentIntent(open).setOngoing(true)
+        if (fullScreen) builder.setFullScreenIntent(open, true)
+        return builder.build()
     }
     fun soundResource(ctx: Context, value: String): Int = when (value) { "Bell" -> R.raw.bell; "Gentle" -> R.raw.gentle; "Digital" -> R.raw.digital; else -> R.raw.classic }
 }
@@ -94,6 +144,7 @@ class AlarmReceiver : android.content.BroadcastReceiver() {
         if (!e.isNull("completedAt") && e.optString("completedAt").isNotEmpty()) return
         if (intent.action == "NOTICE") AlarmCore.showNotice(context, id)
         else {
+            AlarmCore.markActiveAlarm(context, id)
             AlarmCore.clear(context, id)
             try { androidx.core.content.ContextCompat.startForegroundService(context, Intent(context, AlarmSoundService::class.java).putExtra("id", id)) }
             catch (_: Exception) { try { NotificationManagerCompat.from(context).notify((id.hashCode() and 0x3FFFFFFF) * 2 + 1, AlarmCore.dueNotification(context, id)) } catch (_: SecurityException) { } }
@@ -105,10 +156,17 @@ class SystemReceiver : android.content.BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
             Intent.ACTION_BOOT_COMPLETED,
-            Intent.ACTION_MY_PACKAGE_REPLACED,
+            Intent.ACTION_MY_PACKAGE_REPLACED -> {
+                AlarmCore.clearActiveAlarm(context)
+                AlarmCore.schedule(context)
+                AlarmCore.refreshVisibleNotifications(context)
+            }
             Intent.ACTION_TIMEZONE_CHANGED,
             Intent.ACTION_TIME_CHANGED,
-            AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED -> AlarmCore.schedule(context)
+            AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED -> {
+                AlarmCore.schedule(context)
+                AlarmCore.refreshVisibleNotifications(context)
+            }
         }
     }
 }
