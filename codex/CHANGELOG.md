@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.3 — documentation, automated tests, and GitHub setup (unreleased)
+
+- Reworked the README with a logo, static technology and code-license badges, verified status and toolchain, implemented features, languages, clearly labeled design mockups, build steps, structure, privacy, roadmap, contribution links, licensing boundaries, and developer credit. Corrected the Android minimum SDK in the verified Flutter build to API 24.
+- Added contribution and security policies, issue and pull request templates, and an all-pending real-device checklist. Private vulnerability reporting remains unverified in GitHub settings and must be configured before publication.
+- Added 14 Flutter unit and widget tests for calendar boundaries, event JSON, form validation and creation, editing, deletion, completion, snooze, translation keys, and lock-screen preference default, serialization, and restart persistence. Added only the Flutter SDK `flutter_test` development dependency. A transparent Material surface inside the existing Glass container resolves a Flutter `ListTile` assertion without changing its visual decoration or layout.
+- Added a SHA-pinned GitHub Actions workflow for pushes and pull requests to `main`: read-only token, Microsoft JDK 17, Flutter 3.47.1, locked dependency resolution, analysis, tests, debug APK build, and short-lived artifact upload. Official action tags were verified against their repositories; the workflow passed local `actionlint` and YAML parsing. GitHub Actions execution remains unverified.
+- Added `.gitattributes` for LF source and shell scripts, CRLF batch scripts, and binary asset protection. Verified the Gradle wrapper's executable Git mode and existing sensitive-file ignore rules.
+- Locally verified `flutter pub get --enforce-lockfile`, `flutter analyze --no-pub` (no issues), all 14 tests, and `flutter build apk --debug --no-pub` using Flutter 3.47.1, Dart 3.13.1, and JDK 17.0.21.1. A source-only temporary copy resolved locked dependencies, passed all 14 tests, and built a debug APK. No device test or signed release build was performed.
+- Read-only scans found no current personal contact values, private system paths/URLs, or high-confidence credentials, and no sensitive-looking filenames or high-confidence credential signatures in Git history. Earlier source text and a design image still contain contact information; all three inspected commits have non-noreply email metadata. No history was rewritten. Font notices and unresolved AI/launcher asset redistribution restrictions remain as documented.
+
 ## 1.0.2 — privacy and open-source preparation (unreleased)
 
 - Added a five-language **Show Event Title on Lock Screen** setting, off by default and saved in existing local app state. Day-before and due-time notifications use translated generic text when off; the alarm view hides event details when off. Visible reminders and active alarm notifications refresh in place when the setting changes. Scheduled alarm identities and event records are preserved.

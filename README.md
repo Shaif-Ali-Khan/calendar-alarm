@@ -1,49 +1,118 @@
-# Calendar Alarm — Flutter/Android source
+<div align="center">
 
-Calendar Alarm is an offline Android app for local event reminders and alarms. It has no login, ads, or analytics. The production manifest has no internet permission; Flutter debug/profile variants include it for development tooling. It uses the forest-green, soft mint/sage, cream-CA-logo design. This repository is a source package, not a compiled APK. The six screen images in `design_refs/` are visual references; the UI uses Flutter widgets.
+<img src="assets/images/ca_logo.png" alt="Calendar Alarm logo" width="120">
 
-## Features
+# Calendar Alarm
 
-- One event is both the previous-evening reminder and the due-time alarm; no separate reminder switch.
-- Create by validity (days/weeks/months/years, including 28/56 days) or choose a date/time; edit, delete, mark done, renew, and snooze 10 minutes.
-- Silent, ongoing notification at the configured evening time **one calendar day before** a due date. Default: 6:00 PM. The event stays in the app until marked done. Android may still let users dismiss or hide an ongoing notification; an app cannot guarantee an undismissable notification.
-- Due-time exact alarm when Android grants exact-alarm access; custom local looping sound, lock-screen alarm notification and full-screen intent where permitted. Four bundled WAV sounds. If exact-alarm access is denied, scheduling falls back to an inexact alarm and timing is not guaranteed. Full-screen display is OS-controlled, especially Android 14+.
-- Local JSON in Android SharedPreferences. Re-schedules on reboot, time/timezone change, app upgrade, and exact-alarm grant. No server and no network permission.
-- English default; Roman Hindi, Hindi, Urdu, and Arabic selectable. Urdu/Arabic are RTL. Core app text is translated; category/sound names and some generated time labels remain English in this v1 source.
-- Home, Completed, Settings bottom navigation; welcome, add/edit, all reminders, detail, and alarm views. Settings has the creator card, no backup/restore.
-- The Settings toggle **Show Event Title on Lock Screen** is off by default. When off, reminder and due-alarm notifications show generic text, and the alarm view hides event details. When on, notification titles and the alarm view can show the event title. Android controls final lock-screen presentation.
+Offline event reminders and date-based alarms for Android.
 
-## Build
+![Flutter 3.47.1](https://img.shields.io/badge/Flutter-3.47.1-02569B?logo=flutter)
+![Android API 24+](https://img.shields.io/badge/Android-API%2024%2B-3DDC84?logo=android)
+![Code license MIT](https://img.shields.io/badge/Code%20license-MIT-blue)
+![Status pre-release](https://img.shields.io/badge/Status-pre--release-orange)
 
-Verified local toolchain: Flutter 3.47.1 with bundled Dart 3.13.1, JDK 17.0.21.1, Android SDK Platform 36 and Build Tools 36.0.0. The committed `pubspec.lock` requires Dart 3.11 or newer; `pubspec.yaml` allows Dart 3.5 or newer for dependency resolution, but a locked install on an older Dart may fail. Use Flutter 3.47.1 or newer with Dart 3.11 or newer and a compatible JDK 17/Android SDK. The checked-in Android toolchain uses Gradle 9.9.4, Android Gradle Plugin 9.3.1, and Kotlin Gradle Plugin 2.4.20. The project includes the Gradle wrapper; `android/local.properties` is generated locally and must stay untracked. Android min SDK is API 26.
+</div>
 
-1. Clone the repository and open a terminal at its root. Do not run `flutter create` over this project.
-2. Run `flutter pub get` and `flutter analyze`.
-3. Run `flutter test` if tests are present, then `flutter build apk --debug`.
-4. Run `flutter run` on a real Android device; allow notifications and exact alarms in Android settings.
+> **Development status:** Source builds have passed locally. No public release or physical-device validation is recorded. Asset redistribution rights and historical contact information must be resolved before making this repository public. See [Asset licenses](ASSET_LICENSES.md) and [Security policy](SECURITY.md).
 
-Release builds require a private signing key. Set `CALENDAR_ALARM_KEYSTORE_PATH`, `CALENDAR_ALARM_KEYSTORE_PASSWORD`, `CALENDAR_ALARM_KEY_ALIAS`, and `CALENDAR_ALARM_KEY_PASSWORD` in the build environment before running `flutter build apk --release`. The keystore path must point to a private file outside the repository. A release build fails when these values are absent; debug builds use Android's normal debug signing. Never commit a signing key or its passwords.
+## What the app does
 
-Phase 2 build results are recorded in `codex/CHANGELOG.md`. A signed release build and device behavior have not been tested.
+Calendar Alarm keeps events on the device and schedules a silent reminder for the preceding evening and an alarm at the due time. It requires no account, backend, ads, analytics, or production internet permission. Android controls notification display, exact-alarm access, and full-screen alarm presentation.
 
-Device behavior still needs validation: new 1-day event with notice time a few minutes ahead on the previous date; due alarm; snooze; mark done; reboot; edit/delete; permission denial; RTL UI; Android 13 and 14+ full-screen access. Testing previous-day notice may require changing test dates/settings carefully; avoid changing a personal phone's clock if other apps rely on it.
+### Implemented features
 
-## Assets and structure
+- Create an event by a future date and time or a validity period in days, weeks, months, or years, including 28- and 56-day periods.
+- Edit, delete, complete, and renew events. Completed events stay visible until deleted.
+- Configure the silent day-before notice time; the default is 6:00 PM. Notices are scheduled only when that preceding-evening time is still in the future.
+- Use one of four bundled local alarm sounds; preview sounds in the app. Snooze a due alarm for 10 minutes or mark it done.
+- Reschedule pending alarms after reboot, time or timezone changes, app updates, and exact-alarm permission changes.
+- Use a lock-screen title setting, off by default. When off, notifications and the alarm view show generic text without event details. Visible notifications update when the preference changes.
+- Store event and preference data locally in Android app-private SharedPreferences. Android cloud backup and device transfer are disabled for app data.
 
-- `assets/images/ca_logo.png`: approved 4096×4096 transparent cream CA-with-clock logo, forest-green calendar tabs.
-- `assets/fonts/`: bundled Noto Sans/Noto Sans Arabic fonts under SIL Open Font License 1.1, with original notices in [`LICENSES/`](LICENSES/). Platform font fallback renders Hindi and Urdu glyphs not in the chosen file.
-- `android/app/src/main/res/raw/`: four local sounds. UI backgrounds/glass/blur-like orbs and icons are Flutter-drawn, so there are no missing external background URLs.
-- `design_refs/`: welcome, home, add/edit, completed, alarm, revised settings mockups. These are reference images, not shipped into the app binary.
-- `lib/`: screen widgets, app state, localization and date logic. `android/`: local storage, notification scheduling and sound playback.
+Exact alarms are used when Android grants access; otherwise scheduling falls back to an inexact alarm. A persistent notice can still be hidden or dismissed by Android or the device owner. The app does not guarantee notification delivery under every battery, permission, or device policy.
 
-## Important product constraints
+### Languages
 
-The silent notification is scheduled only if its one-day-before evening time is still in the future when an event is created. On Android, a user can disable notifications/channels, battery-optimize an app, or deny exact alarms/full-screen intents. The persistent event card is the reliable in-app record; the OS owns notification presentation. Android backup and device transfer exclude app data, including saved events; this does not erase data already on a device. Local data will normally be lost when the app is uninstalled or its storage is cleared. For production, add database migration, accessibility review, notification action testing, and locale QA.
+English is the default. Roman Hindi, Hindi, Urdu, and Arabic are selectable; Urdu and Arabic use RTL layout. Core UI and privacy messages are translated. Category names, sound names, and some generated date or time labels remain in English. All five translation maps have matching keys, but native-speaker review is pending.
 
-## Privacy and licensing
+## Screens and visual references
 
-The app keeps event data in Android app-private local storage. Android backup and device transfer are disabled for app data. See [`PRIVACY.md`](PRIVACY.md) for storage, permissions, retention, and lock-screen behavior.
+**Actual device screenshots:** None have been captured or verified yet.
 
-The project's [`LICENSE`](LICENSE) contains the MIT License for code and documentation that the developer has the right to license, copyright (c) 2026 Shaif Ali Khan. The third-party Noto fonts remain under their own SIL Open Font License notices in [`LICENSES/`](LICENSES/). Redistribution rights for AI-generated and launcher assets remain unresolved; see [`ASSET_LICENSES.md`](ASSET_LICENSES.md) before publishing or redistributing the complete repository.
+The following are **AI-generated design mockups**, not screenshots of a running build. They remain in the repository for visual comparison; their redistribution terms are unresolved.
 
-Creator: Designed & made by Shaif Ali Khan.
+| Welcome | Home | Add or edit |
+| --- | --- | --- |
+| [View mockup](design_refs/01_welcome.png) | [View mockup](design_refs/02_home.png) | [View mockup](design_refs/03_add_edit.png) |
+
+| Completed | Alarm | Settings |
+| --- | --- | --- |
+| [View mockup](design_refs/04_completed.png) | [View mockup](design_refs/05_alarm.png) | [View mockup](design_refs/06_settings.png) |
+
+These references may differ from the current widgets, including the new lock-screen privacy setting.
+
+## Technology and requirements
+
+- Flutter and Dart UI; Kotlin Android bridge for local storage, AlarmManager, notifications, reboot recovery, and sound playback.
+- Locally verified: Flutter **3.47.1**, bundled Dart **3.13.1**, JDK **17.0.21.1**, Android SDK Platform **36**, and Build Tools **36.0.0**.
+- Checked-in Android build tools: Gradle **9.9.4**, Android Gradle Plugin **9.3.1**, Kotlin Gradle Plugin **2.4.20**.
+- Android minimum SDK from the verified Flutter build: **API 24**. Device behavior across supported Android versions remains untested.
+- `pubspec.lock` requires Dart **3.11 or newer** for a locked install. Other Flutter and JDK versions have not been verified for this source tree.
+
+## Install and build from source
+
+1. Install the verified Flutter toolchain, JDK 17, Android SDK Platform 36, and Build Tools 36.0.0. Run `flutter doctor` and resolve reported Android setup issues.
+2. Clone the repository and open a terminal in its root. Do not run `flutter create` over this project. `android/local.properties` is generated locally and must remain untracked.
+3. Run:
+
+   ```sh
+   flutter pub get --enforce-lockfile
+   flutter analyze
+   flutter test
+   flutter build apk --debug
+   ```
+
+4. Find the debug APK at `build/app/outputs/flutter-apk/app-debug.apk`. For on-device development, run `flutter run` and grant notification and exact-alarm access as needed.
+
+The included Gradle wrapper supports a fresh-source Android build. The GitHub Actions workflow runs the same checks and uploads only a **debug** APK artifact. It has not been executed on GitHub yet. Use [the device checklist](docs/DEVICE_TESTING.md) before claiming device compatibility.
+
+### Release signing
+
+A release build requires a private signing key outside the repository. Set `CALENDAR_ALARM_KEYSTORE_PATH`, `CALENDAR_ALARM_KEYSTORE_PASSWORD`, `CALENDAR_ALARM_KEY_ALIAS`, and `CALENDAR_ALARM_KEY_PASSWORD` in a private build environment before running `flutter build apk --release`. The release task fails when these values are missing. Debug builds use normal Android debug signing. No signed release build has been verified.
+
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| `lib/` | Flutter UI, event and date logic, localization, forms |
+| `android/` | Android bridge, alarms, notifications, local storage, Gradle wrapper |
+| `assets/` | Bundled fonts, logo, and background image |
+| `design_refs/` | Design mockups, not actual device screenshots |
+| `test/` | Automated unit and widget tests |
+| `docs/` | Manual device-testing checklist |
+| `.github/` | CI workflow and contribution templates |
+| `LICENSES/` | Original third-party font notices |
+| `codex/CHANGELOG.md` | Development history and verification notes |
+
+## Privacy and security
+
+Events, notes, snooze state, and settings remain in app-private local storage; the app does not encrypt them itself. The production manifest has no internet permission. Flutter debug and profile builds include an internet permission for development tooling. Android backup and device transfer are disabled for app data. Users can delete individual events; uninstalling or clearing app storage removes local data. Read [PRIVACY.md](PRIVACY.md) for details and [SECURITY.md](SECURITY.md) for private vulnerability reporting. Do not post real event details or credentials in public issues.
+
+## Roadmap
+
+These are plans, not implemented features:
+
+- Validate alarm, reboot, lock-screen, and permission behavior on physical devices and across Android versions.
+- Complete accessibility and native-speaker language reviews.
+- Clear redistribution rights for AI-generated and launcher assets before public publication.
+- Review data migration needs before changing the local storage format.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, tests, issue reports, translation work, and pull requests. Report vulnerabilities privately through the process in [SECURITY.md](SECURITY.md).
+
+## License and attribution
+
+The [MIT license](LICENSE) covers code and documentation that the developer has authority to license. Bundled Noto fonts are third-party works under SIL Open Font License 1.1; their original notices are in [LICENSES/](LICENSES/). Rights to redistribute AI-generated sounds, logo, background, design references, and launcher icons are **not yet confirmed**; see [ASSET_LICENSES.md](ASSET_LICENSES.md). The MIT license does not clear those assets.
+
+Designed and made by **Shaif Ali Khan**.
