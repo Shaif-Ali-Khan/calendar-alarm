@@ -13,7 +13,7 @@ Offline event reminders and date-based alarms for Android.
 
 </div>
 
-> **Development status:** Source builds have passed locally. No public release or physical-device validation is recorded. Asset redistribution rights and historical contact information must be resolved before making this repository public. See [Asset licenses](ASSET_LICENSES.md) and [Security policy](SECURITY.md).
+> **Development status:** Source builds have passed locally, and the developer reports personal device use and a successful earlier GitHub Actions debug build. No itemized device checklist result or public release is recorded. The updated workflow still needs a GitHub run. Asset redistribution rights and historical contact information must be resolved before publication. See [Release checklist](docs/RELEASE_CHECKLIST.md), [Asset licenses](ASSET_LICENSES.md), and [Security policy](SECURITY.md).
 
 ## What the app does
 
@@ -74,11 +74,11 @@ These references may differ from the current widgets, including the new lock-scr
 
 4. Find the debug APK at `build/app/outputs/flutter-apk/app-debug.apk`. For on-device development, run `flutter run` and grant notification and exact-alarm access as needed.
 
-The included Gradle wrapper supports a fresh-source Android build. The GitHub Actions workflow runs the same checks and uploads only a **debug** APK artifact. It has not been executed on GitHub yet. Use [the device checklist](docs/DEVICE_TESTING.md) before claiming device compatibility.
+The included Gradle wrapper supports a fresh-source Android build. The GitHub Actions workflow runs the same checks and uploads only a **debug** APK artifact. The developer reports that its earlier revision passed on GitHub; this updated Node.js 24 workflow still needs a GitHub run. Use [the device checklist](docs/DEVICE_TESTING.md) before claiming device compatibility.
 
 ### Release signing
 
-A release build requires a private signing key outside the repository. Set `CALENDAR_ALARM_KEYSTORE_PATH`, `CALENDAR_ALARM_KEYSTORE_PASSWORD`, `CALENDAR_ALARM_KEY_ALIAS`, and `CALENDAR_ALARM_KEY_PASSWORD` in a private build environment before running `flutter build apk --release`. The release task fails when these values are missing. Debug builds use normal Android debug signing. No signed release build has been verified.
+A release build requires a private signing key outside the repository. Set `CALENDAR_ALARM_KEYSTORE_PATH`, `CALENDAR_ALARM_KEYSTORE_PASSWORD`, `CALENDAR_ALARM_KEY_ALIAS`, and `CALENDAR_ALARM_KEY_PASSWORD` in a private build environment before running `flutter build apk --release`. The release task fails when these values are missing. Debug builds use normal Android debug signing. No signed release build has been verified. See [production build preparation](docs/RELEASE_BUILD.md), including the existing-data warning for a different signing certificate.
 
 ## Repository layout
 
@@ -90,6 +90,7 @@ A release build requires a private signing key outside the repository. Set `CALE
 | `design_refs/` | Design mockups, not actual device screenshots |
 | `test/` | Automated unit and widget tests |
 | `docs/` | Manual device-testing checklist |
+| `docs/RELEASE_CHECKLIST.md` | Publication gates and approval record |
 | `.github/` | CI workflow and contribution templates |
 | `LICENSES/` | Original third-party font notices |
 | `codex/CHANGELOG.md` | Development history and verification notes |

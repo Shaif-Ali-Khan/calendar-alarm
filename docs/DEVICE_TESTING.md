@@ -1,6 +1,6 @@
 # Real-device testing checklist
 
-**Status: every test below is pending.** No physical-device result is recorded. Use a spare device or emulator with synthetic events. Record the app revision, APK type, Android version, device model, battery policy, timezone, permissions, actual result, and date for each run. Do not include personal event data in shared evidence.
+**Status: every checklist case below is pending.** The developer reports personal use, but no case-by-case device result is recorded here. Use a spare device or emulator with synthetic events. Record the app revision, APK type, Android version, device model, battery policy, timezone, permissions, actual result, and date for each run. Do not include personal event data in shared evidence.
 
 ## Installation, data, and calendar
 

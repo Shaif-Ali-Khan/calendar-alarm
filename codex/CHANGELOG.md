@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.4 — final open-source release preparation (unreleased)
+
+- Updated the CI Flutter action to v2.24.0 and artifact upload to v6.0.0 using verified commit SHA pins. Their direct and nested actions now declare the Node 24 runtime. The workflow passed local `actionlint`; the updated workflow has not yet run on GitHub.
+- Reviewed the four reachable private-repository commits for contact metadata, historical contact content, sensitive filenames, and high-confidence credential patterns. Documented a privacy-preserving public snapshot plan and rehearsed it in an isolated temporary repository without changing the original Git history.
+- Added a release checklist and production build guide covering private signing credentials, versioning, signed APK verification, device tests, asset rights, history review, and publication gates. No signing key or signed release was produced.
+- Confirmed the local Git email is not configured to use a GitHub noreply address. The developer must set their own noreply address before creating public commits; existing commit metadata is unchanged.
+- Rechecked all 21 bundled asset paths against the license inventory and the three Noto font notices against their binaries. AI-generated and launcher asset redistribution rights still need developer confirmation.
+- Queried OSV for 22 locked hosted Dart packages and 52 resolved Maven/plugin coordinates; no advisories were returned at the time of the check. This does not replace future dependency monitoring.
+- Verified locked dependency resolution, clean Flutter analysis, 14 passing tests, and a debug APK build in the working tree. A source-only temporary copy also resolved locked dependencies, passed all 14 tests, and built a debug APK. No signed release build or itemized device test was performed.
+
 ## 1.0.3 — documentation, automated tests, and GitHub setup (unreleased)
 
 - Reworked the README with a logo, static technology and code-license badges, verified status and toolchain, implemented features, languages, clearly labeled design mockups, build steps, structure, privacy, roadmap, contribution links, licensing boundaries, and developer credit. Corrected the Android minimum SDK in the verified Flutter build to API 24.
@@ -8,7 +18,7 @@
 - Added a SHA-pinned GitHub Actions workflow for pushes and pull requests to `main`: read-only token, Microsoft JDK 17, Flutter 3.47.1, locked dependency resolution, analysis, tests, debug APK build, and short-lived artifact upload. Official action tags were verified against their repositories; the workflow passed local `actionlint` and YAML parsing. GitHub Actions execution remains unverified.
 - Added `.gitattributes` for LF source and shell scripts, CRLF batch scripts, and binary asset protection. Verified the Gradle wrapper's executable Git mode and existing sensitive-file ignore rules.
 - Locally verified `flutter pub get --enforce-lockfile`, `flutter analyze --no-pub` (no issues), all 14 tests, and `flutter build apk --debug --no-pub` using Flutter 3.47.1, Dart 3.13.1, and JDK 17.0.21.1. A source-only temporary copy resolved locked dependencies, passed all 14 tests, and built a debug APK. No device test or signed release build was performed.
-- Read-only scans found no current personal contact values, private system paths/URLs, or high-confidence credentials, and no sensitive-looking filenames or high-confidence credential signatures in Git history. Earlier source text and a design image still contain contact information; all three inspected commits have non-noreply email metadata. No history was rewritten. Font notices and unresolved AI/launcher asset redistribution restrictions remain as documented.
+- Read-only scans found no current personal contact values, private system paths/URLs, or high-confidence credentials, and no sensitive-looking filenames or high-confidence credential signatures in Git history. Earlier source text and a design image still contain contact information; all four reachable commits have non-noreply email metadata. No history was rewritten. Font notices and unresolved AI/launcher asset redistribution restrictions remain as documented.
 
 ## 1.0.2 — privacy and open-source preparation (unreleased)
 
